@@ -1,0 +1,17 @@
+name: Renovate
+
+on:
+  workflow_dispatch:
+
+  schedule:
+    - cron: "0 8 * * 1"
+
+jobs:
+  renovate:
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+
+    uses: konkele-homelab/ci-platform/.github/workflows/renovate.yaml@v2

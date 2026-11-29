@@ -5,11 +5,16 @@ on:
 
   push:
     branches:
-      - main
       - dev
 
     tags:
       - "v*.*.*"
+
+    paths:
+      - "unifi-backup-exporter/**"
+      - "Dockerfile"
+      - "go.mod"
+      - ".github/workflows/build-container.yaml"
 
 jobs:
   build:

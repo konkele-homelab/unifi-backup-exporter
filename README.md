@@ -90,9 +90,9 @@ This endpoint does not validate the presence of backup files and is suitable for
 
 ### `GET /readyz`
 
-Readiness endpoint intended for Kubernetes.
+Backup readiness endpoint.
 
-This endpoint validates that at least one UniFi backup exists.
+This endpoint validates that at least one UniFi backup exists and can be used by monitoring systems to verify backups are available.
 
 Returns:
 
@@ -137,17 +137,13 @@ containers:
       - name: backups
         mountPath: /backups
         readOnly: true
-    startupProbe:
-      httpGet:
-        path: /healthz
-        port: 8081
     livenessProbe:
       httpGet:
         path: /healthz
         port: 8081
     readinessProbe:
       httpGet:
-        path: /readyz
+        path: /healthz
         port: 8081
 ```
 
@@ -163,7 +159,7 @@ On each request the exporter:
    - the file itself (`/latest`),
    - metadata (`/metadata`),
    - health status (`/healthz`), or
-   - readiness status (`/readyz`).
+   - backup availability status (`/readyz`).
 
 No metadata database or cache is maintained.
 
@@ -175,5 +171,5 @@ No metadata database or cache is maintained.
 - The latest backup is selected using the file modification timestamp.
 - SHA256 hashes are calculated when `/metadata` is requested.
 - The exporter is read-only and never modifies backup files.
-- `/healthz` reports process health only.
-- `/readyz` reports whether at least one backup is available.
+- `/healthz` reports process health only and is suitable for container health checks.
+- `/readyz` reports whether at least one backup is available and is intended for monitoring backup availability.
