@@ -72,12 +72,17 @@ func mustDir() string {
 	return "/backups"
 }
 
+func handleHealth(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusOK)
+}
+
 func handleReady(dir string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if _, _, err := newestBackup(dir); err != nil {
 			http.Error(w, "not ready", http.StatusServiceUnavailable)
 			return
 		}
+
 		w.WriteHeader(http.StatusOK)
 	}
 }
@@ -132,12 +137,15 @@ func handleLatest(dir string) http.HandlerFunc {
 
 func main() {
 	dir := mustDir()
+
 	addr := os.Getenv("LISTEN")
 	if addr == "" {
 		addr = ":8081"
 	}
 
 	mux := http.NewServeMux()
+
+	mux.HandleFunc("/healthz", handleHealth)
 	mux.HandleFunc("/readyz", handleReady(dir))
 	mux.HandleFunc("/metadata", handleMetadata(dir))
 	mux.HandleFunc("/latest", handleLatest(dir))
@@ -151,5 +159,7 @@ func main() {
 		IdleTimeout:       60 * time.Second,
 	}
 
-	_ = srv.ListenAndServe()
+	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		panic(err)
+	}
 }

@@ -13,7 +13,7 @@ The application has no external dependencies and is distributed as a small distr
 - 📁 Serves the newest `.unf` backup file
 - 📋 Returns backup metadata as JSON
 - 🔒 Calculates SHA256 checksums on demand
-- ❤️ Kubernetes-friendly readiness endpoint
+- ❤️ Kubernetes-friendly health and readiness endpoints
 - ⚡ Single static Go binary
 - 📦 Distroless runtime image
 
@@ -76,9 +76,23 @@ Returns:
 
 ---
 
+### `GET /healthz`
+
+Liveness endpoint intended for Kubernetes.
+
+Returns:
+
+- `200 OK` if the exporter process is running
+
+This endpoint does not validate the presence of backup files and is suitable for startup and liveness probes.
+
+---
+
 ### `GET /readyz`
 
 Readiness endpoint intended for Kubernetes.
+
+This endpoint validates that at least one UniFi backup exists.
 
 Returns:
 
@@ -123,6 +137,14 @@ containers:
       - name: backups
         mountPath: /backups
         readOnly: true
+    startupProbe:
+      httpGet:
+        path: /healthz
+        port: 8081
+    livenessProbe:
+      httpGet:
+        path: /healthz
+        port: 8081
     readinessProbe:
       httpGet:
         path: /readyz
@@ -139,7 +161,8 @@ On each request the exporter:
 2. Finds the newest file with a `.unf` extension.
 3. Returns either:
    - the file itself (`/latest`),
-   - metadata (`/metadata`), or
+   - metadata (`/metadata`),
+   - health status (`/healthz`), or
    - readiness status (`/readyz`).
 
 No metadata database or cache is maintained.
@@ -152,3 +175,5 @@ No metadata database or cache is maintained.
 - The latest backup is selected using the file modification timestamp.
 - SHA256 hashes are calculated when `/metadata` is requested.
 - The exporter is read-only and never modifies backup files.
+- `/healthz` reports process health only.
+- `/readyz` reports whether at least one backup is available.
