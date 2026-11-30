@@ -1,0 +1,5 @@
+{
+  "extends": [
+    "github>konkele-homelab/ci-platform//renovate/renovate.json"
+  ]
+}
